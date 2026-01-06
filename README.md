@@ -1,97 +1,163 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BLE Indoor Positioning & Contact Tracing System
 
-# Getting Started
+**Real-time indoor worker tracking using BLE technology with automated contact tracing.**
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Quick Start
 
-## Step 1: Start Metro
-
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+### 1. Start the Python Server
+```bash
+python server_updated.py
 ```
 
-## Step 2: Build and run your app
+### 2. Configure & Upload ESP32 Anchors
+- Open `esp32_anchor_final.ino` in Arduino IDE
+- Update WiFi credentials and server IP
+- Set `ANCHOR_ID` to "ANCHOR-1", "ANCHOR-2", or "ANCHOR-3"
+- Upload to each ESP32 board
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+### 3. Launch Mobile App
+```bash
+# Android
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# iOS
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### 4. Open Web Dashboard
+```bash
+cd web
+npm run dev
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+Access at `http://localhost:5173`
 
-## Step 3: Modify your app
+## System Components
 
-Now that you have successfully run the app, let's make changes!
+- **Mobile App** (React Native): Worker tracking device
+- **Python Server** (Flask): Position calculation & contact tracing
+- **ESP32 Anchors**: Fixed BLE scanners (3 required minimum)
+- **Web Dashboard** (React + Vite): Real-time visualization
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Project Structure
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```
+tracker/
+├── App.jsx                      # Mobile app entry
+├── screens/                     # Mobile app screens
+├── context/BluetoothContext.js  # BLE state management
+├── services/                    # Background services
+├── server_updated.py            # Python Flask server
+├── esp32_anchor_final.ino       # ESP32 firmware
+├── web/                         # Web dashboard
+│   └── src/BLEGridVisualization.jsx
+├── PROJECT_DOCUMENTATION.md     # Complete documentation
+└── README.md                    # This file
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Key Features
 
-## Congratulations! :tada:
+✅ **Real-time Positioning**: Grid-based localization using RSSI trilateration  
+✅ **Contact Tracing**: Automatic logging of proximity events  
+✅ **Web Visualization**: Live tracking dashboard  
+✅ **Cross-platform**: Android & iOS support  
+✅ **Background Tracking**: Continues when app minimized  
+✅ **Contact History**: Full audit trail of interactions  
 
-You've successfully run and modified your React Native App. :partying_face:
+## Requirements
 
-### Now what?
+- **Mobile**: Android 5.0+ or iOS 11.0+
+- **Server**: Python 3.8+, 1GB RAM
+- **Hardware**: 3× ESP32 boards
+- **Network**: WiFi 2.4GHz, all devices on same network
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Configuration
 
-# Troubleshooting
+### Mobile App
+Configure in Settings screen or edit default values in `App.jsx`:
+- Server URL: `http://172.20.10.4:5000`
+- Device name format: `WORK-<USERNAME>`
+- TX Power, scan intervals, RSSI threshold
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### Python Server
+Edit `server_updated.py`:
+```python
+ROOM_WIDTH = 5.93  # meters
+ROOM_LENGTH = 5.96  # meters
+GRID_SIZE = 0.3  # 30cm cells
+PROXIMITY_THRESHOLD = 2.0  # contact distance
+```
 
-# Learn More
+### ESP32 Anchors
+Edit `esp32_anchor_final.ino`:
+```cpp
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* serverUrl = "http://YOUR_SERVER_IP:5000";
+const char* ANCHOR_ID = "ANCHOR-1";  // Change for each anchor
+```
 
-To learn more about React Native, take a look at the following resources:
+## How It Works
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. **Mobile devices** advertise BLE signals with unique IDs
+2. **ESP32 anchors** scan for devices and measure RSSI
+3. **Python server** receives RSSI data from all anchors
+4. **Positioning algorithm** calculates device location using grid-based probabilistic method
+5. **Contact tracing** detects when devices are within 2m threshold
+6. **Web dashboard** displays real-time positions and contact events
+
+## API Endpoints
+
+- `GET /health` - Server status
+- `GET /config` - System configuration
+- `GET /devices/positions` - All device positions
+- `GET /contacts/active` - Active proximity contacts
+- `GET /contacts/history` - Contact event history
+- `POST /rssi` - Submit RSSI measurement (from anchors)
+
+WebSocket events: `update_position`, `all_devices`, `active_contacts`, `contact_event`
+
+## Troubleshooting
+
+**No position calculated?**
+- Ensure 3 anchors reporting RSSI
+- Check device name has "WORK-" prefix
+- Verify anchors connected to WiFi and server
+
+**Mobile app not detecting anchors?**
+- Grant Bluetooth and Location permissions
+- Ensure anchors are powered and advertising
+- Check anchor names match ANCHOR-1/2/3
+
+**Web dashboard not updating?**
+- Check WebSocket connection in browser console
+- Verify server URL in `BLEGridVisualization.jsx`
+- Ensure server is running
+
+## Documentation
+
+📖 **Full documentation**: See `PROJECT_DOCUMENTATION.md` for:
+- Complete system architecture
+- Detailed setup instructions
+- File-by-file descriptions
+- API reference
+- Configuration parameters
+- Troubleshooting guide
+
+## Technical Specifications
+
+- **Positioning Method**: Grid-based probabilistic localization
+- **Algorithm**: RSSI-based trilateration with Gaussian likelihood
+- **Accuracy**: ±1-2 meters typical
+- **Grid Cell Size**: 30cm × 30cm
+- **Contact Detection**: 2m threshold, 10s minimum duration
+- **Update Rate**: ~1 second per device
+
+## Support
+
+For detailed information on any component, refer to `PROJECT_DOCUMENTATION.md`.
+
+---
+
+**Last Updated**: January 6, 2026  
+**Version**: 1.0.0
